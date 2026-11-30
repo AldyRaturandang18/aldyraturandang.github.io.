@@ -1,0 +1,1381 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aldy Raturandang — Personal Profile & Portfolio</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0B0F17',
+                            900: '#121826',
+                            800: '#1C2436',
+                        },
+                        crimson: {
+                            500: '#EF4444',
+                            600: '#DC2626',
+                            700: '#B91C1C',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-dark {
+            background: rgba(11, 15, 23, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .glass-light {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .hero-pattern {
+            background-image:
+                radial-gradient(rgba(220, 38, 38, 0.14) 1px, transparent 1px),
+                radial-gradient(rgba(245, 158, 11, 0.08) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        .drop-zone-active {
+            border-color: #F59E0B !important;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4) !important;
+        }
+
+        .about-tab-btn.active {
+            background: linear-gradient(135deg, #DC2626, #B91C1C);
+            color: #FFFFFF;
+            border-color: transparent;
+            box-shadow: 0 10px 20px -6px rgba(220, 38, 38, 0.45);
+        }
+
+        .crop-btn.active {
+            background-color: #DC2626;
+            color: #FFFFFF;
+            border-color: #DC2626;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Animasi sorotan saat pengguna diminta memilih foto */
+        @keyframes pulseHighlight {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .highlight-pulse {
+            animation: pulseHighlight 1.2s ease-in-out 2;
+        }
+    </style>
+</head>
+<body class="font-sans bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 antialiased selection:bg-crimson-600 selection:text-white">
+
+    <!-- Input File Tersembunyi (Hanya untuk Editor) -->
+    <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" data-editor-only="true" aria-label="Pilih Foto Profil">
+
+    <!-- BAR EDITOR & EKSPOR WEB FINAL (Akan dihapus otomatis saat ekspor) -->
+    <div id="editorToolbar" data-editor-only="true" class="bg-obsidian-900 text-white border-b border-gold-500/30 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </span>
+                <span class="text-slate-200">
+                    <strong class="text-gold-400">Mode Editor:</strong> Pilih foto <span class="underline decoration-gold-500/60">1000448778.jpg</span> lalu unduh web final berfoto tertanam.
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto">
+                <button type="button" onclick="toggleCleanPreview(true)"
+                        class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+                    <i class="fa-regular fa-eye"></i>
+                    <span>Mode Pratinjau Bersih</span>
+                </button>
+                <button type="button" onclick="exportFinalHtml()"
+                        class="inline-flex items-center gap-2 bg-gradient-to-r from-crimson-600 to-gold-500 hover:from-crimson-500 hover:to-gold-400 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md shadow-crimson-600/30 transition-all hover:scale-[1.02] cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Unduh Web Final (.html) dengan Foto Tertanam</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Mengambang Keluar dari Mode Pratinjau Bersih (Hanya Editor) -->
+    <button id="exitPreviewBtn" type="button" onclick="toggleCleanPreview(false)" data-editor-only="true"
+            class="hidden fixed bottom-6 left-6 z-50 inline-flex items-center gap-2 bg-obsidian-900 text-white border border-gold-500/50 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold hover:bg-obsidian-800 transition-all cursor-pointer">
+        <i class="fa-solid fa-eye-slash text-gold-400"></i>
+        <span>Keluar Pratinjau Bersih</span>
+    </button>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-xs sm:max-w-sm">
+        <div class="bg-obsidian-900 dark:bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center gap-3.5">
+            <span id="toastIconWrap" class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i id="toastIcon" class="fa-solid fa-check text-sm"></i>
+            </span>
+            <div>
+                <p id="toastTitle" class="font-bold text-sm leading-tight">Berhasil</p>
+                <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Aksi berhasil dilakukan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STICKY NAVBAR -->
+    <header class="sticky top-0 z-40 glass-light dark:glass-dark border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo "AR." -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 via-crimson-500 to-gold-500 flex items-center justify-center font-extrabold text-lg text-white shadow-lg shadow-crimson-600/25 group-hover:scale-105 transition-transform">
+                        AR.
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight block leading-none text-slate-900 dark:text-white">Aldy Raturandang</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase">Personal Profile</span>
+                    </div>
+                </a>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="#beranda" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">Beranda</a>
+                    <a href="#about-me" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">About Me</a>
+                    <a href="#pengalaman" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">Pengalaman</a>
+                    <a href="#pendidikan" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">Pendidikan</a>
+                    <a href="#kemampuan" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">Kemampuan</a>
+                    <a href="#kontak" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-crimson-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">Kontak</a>
+                </nav>
+
+                <!-- Aksi Kanan -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Toggle Dark / Light Mode -->
+                    <button id="themeToggleBtn" type="button" aria-label="Ganti Mode Gelap atau Terang"
+                            class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-gold-400 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition-all cursor-pointer">
+                        <i id="themeIcon" class="fa-solid fa-sun text-base"></i>
+                    </button>
+
+                    <!-- Tombol WA -->
+                    <a href="https://wa.me/6289517495408?text=Halo%20Aldy%20Raturandang,%20saya%20melihat%20website%20profil%20Anda." target="_blank" rel="noopener noreferrer"
+                       class="hidden sm:inline-flex items-center gap-2 bg-crimson-600 hover:bg-crimson-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-crimson-600/25 transition-all hover:-translate-y-0.5">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Hubungi Saya</span>
+                    </a>
+
+                    <!-- Tombol Menu Mobile -->
+                    <button id="mobileMenuBtn" type="button" aria-label="Buka Menu Navigasi"
+                            class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white dark:bg-obsidian-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-5 space-y-1.5 shadow-xl">
+            <a href="#beranda" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Beranda</a>
+            <a href="#about-me" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">About Me</a>
+            <a href="#pengalaman" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Pengalaman</a>
+            <a href="#pendidikan" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Pendidikan</a>
+            <a href="#kemampuan" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Kemampuan</a>
+            <a href="#kontak" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Kontak</a>
+            <div class="pt-2">
+                <a href="https://wa.me/6289517495408?text=Halo%20Aldy%20Raturandang,%20saya%20melihat%20website%20profil%20Anda." target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-center gap-2 w-full bg-crimson-600 hover:bg-crimson-700 text-white font-semibold text-sm px-4 py-3 rounded-xl shadow-md">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Hubungi via WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="beranda" class="hero-pattern relative overflow-hidden pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28">
+        <!-- Efek Glow Latar -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-crimson-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Kolom Kiri: Teks Profil -->
+                <div class="lg:col-span-7 text-center lg:text-left order-2 lg:order-1">
+                    <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-white/85 dark:bg-obsidian-900/90 border border-slate-200 dark:border-slate-700/80 px-4 py-2 rounded-full mb-6 shadow-sm">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Manado, Sulawesi Utara</span>
+                        <span class="text-slate-400 dark:text-slate-600">•</span>
+                        <span class="text-xs font-bold text-gold-600 dark:text-gold-400">Siap Bekerja (Shift / Part-Time)</span>
+                    </div>
+
+                    <h1 class="font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12] mb-5 text-slate-900 dark:text-white">
+                        Halo, Saya <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-crimson-600 via-crimson-500 to-gold-500 dark:from-white dark:via-slate-100 dark:to-gold-400">
+                            Aldy Raturandang
+                        </span>
+                    </h1>
+
+                    <p class="font-bold text-sm sm:text-base lg:text-lg text-crimson-700 dark:text-crimson-400 bg-crimson-600/10 border border-crimson-600/25 inline-block px-4 py-2.5 rounded-2xl mb-6 leading-snug">
+                        Mahasiswa Manajemen Universitas Sam Ratulangi | Berpengalaman di Pelayanan Pelanggan, Operasional Kasir (POS) & Produksi
+                    </p>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                        Cepat belajar, disiplin, dan terbiasa bekerja dengan target waktu serta standar kualitas & kebersihan tinggi. Siap berkontribusi secara fleksibel dalam sistem kerja shift maupun part-time.
+                    </p>
+
+                    <!-- Tombol CTA -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                        <a href="#about-me"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 text-white font-bold px-7 py-4 rounded-2xl shadow-xl shadow-crimson-600/30 transition-all hover:-translate-y-0.5">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>About Me</span>
+                        </a>
+                        <a href="https://wa.me/6289517495408?text=Halo%20Aldy%20Raturandang,%20saya%20tertarik%20dengan%20profil%20CV%20Anda." target="_blank" rel="noopener noreferrer"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white dark:bg-obsidian-900 hover:bg-slate-100 dark:hover:bg-obsidian-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 font-bold px-7 py-4 rounded-2xl shadow-sm transition-all hover:-translate-y-0.5">
+                            <i class="fa-brands fa-whatsapp text-emerald-500 text-lg"></i>
+                            <span>Hubungi WhatsApp</span>
+                        </a>
+                    </div>
+
+                    <!-- Statistik Ringkas -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 mt-8 border-t border-slate-200 dark:border-slate-800 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">2+</p>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pengalaman Kerja</p>
+                        </div>
+                        <div>
+                            <p class="font-extrabold text-2xl sm:text-3xl text-gold-600 dark:text-gold-400">POS</p>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Kasir & Multi-Posisi</p>
+                        </div>
+                        <div>
+                            <p class="font-extrabold text-2xl sm:text-3xl text-crimson-600 dark:text-crimson-500">100%</p>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Siap Shift / Part-Time</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: BINGKAI FOTO PROFIL UKURAN BESAR (RASIO 3:4, 360px - 420px) -->
+                <div class="lg:col-span-5 flex flex-col items-center order-1 lg:order-2">
+                    <div class="relative w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[420px]">
+                        <!-- Efek Glow Crimson & Gold -->
+                        <div class="absolute -inset-2.5 rounded-[2.2rem] bg-gradient-to-tr from-crimson-600 via-gold-500 to-crimson-500 opacity-75 blur-md pointer-events-none"></div>
+                        <div class="absolute -bottom-3.5 -right-3.5 w-full h-full rounded-[2rem] border-2 border-gold-500/40 pointer-events-none hidden sm:block"></div>
+
+                        <!-- Bingkai Utama & Drop Zone -->
+                        <div id="photoDropZone"
+                             class="relative bg-white dark:bg-obsidian-900 rounded-[1.9rem] p-2.5 border-2 border-slate-200 dark:border-slate-700/90 shadow-2xl transition-all">
+                            
+                            <!-- Container Rasio Portrait 3:4 -->
+                            <div class="relative overflow-hidden rounded-[1.45rem] aspect-[3/4] w-full bg-gradient-to-b from-crimson-700 via-crimson-800 to-obsidian-950">
+                                
+                                <!-- Foto Profil Utama -->
+                                <img id="profilePhoto"
+                                     src="1000448778.jpg"
+                                     alt="Foto Profil Aldy Raturandang"
+                                     style="object-fit: cover; object-position: top; transform: scale(1);"
+                                     class="w-full h-full select-none transition-transform duration-300 ease-out">
+
+                                <!-- Placeholder Premium (Muncul jika foto belum berhasil dimuat) -->
+                                <div id="profilePhotoPlaceholder"
+                                     class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-obsidian-900 via-crimson-950/85 to-obsidian-950 text-white">
+                                    <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-crimson-600 to-gold-500 flex items-center justify-center font-extrabold text-4xl text-white shadow-2xl shadow-crimson-600/40 mb-5 border-2 border-white/20">
+                                        AR
+                                    </div>
+                                    <h3 class="font-extrabold text-xl mb-1.5">Aldy Raturandang</h3>
+                                    <p class="text-xs text-slate-300 leading-relaxed mb-6 max-w-[260px]">
+                                        Seret foto ke bingkai ini atau klik tombol di bawah untuk memilih foto profil Anda.
+                                    </p>
+                                    <button id="selectPhotoPlaceholderBtn" type="button" onclick="triggerPhotoUpload()" data-editor-only="true"
+                                            class="inline-flex items-center gap-2 bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-xs sm:text-sm px-5 py-3.5 rounded-xl shadow-lg shadow-crimson-600/35 transition-all hover:scale-105 cursor-pointer">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Pilih Foto Profil (1000448778.jpg)</span>
+                                    </button>
+                                </div>
+
+                                <!-- Tombol Ganti Foto Cepat di Sudut Kanan Atas (Hanya Editor) -->
+                                <button id="changePhotoTopBtn" type="button" onclick="triggerPhotoUpload()" data-editor-only="true"
+                                        class="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-obsidian-950/80 hover:bg-crimson-600 text-white backdrop-blur-md border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-lg">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>Ganti Foto</span>
+                                </button>
+
+                                <!-- Overlay Gradient Bawah -->
+                                <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-obsidian-950/90 via-obsidian-950/35 to-transparent pointer-events-none"></div>
+
+                                <!-- Badge Identitas Bawah Foto -->
+                                <div class="absolute bottom-3 left-3 right-3 z-10">
+                                    <div class="bg-obsidian-950/80 backdrop-blur-md border border-white/15 px-4 py-2.5 rounded-xl flex items-center justify-between shadow-lg">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                            <span class="text-xs sm:text-sm font-bold text-white">Aldy Raturandang</span>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-gold-400 flex items-center gap-1">
+                                            <i class="fa-solid fa-circle-check"></i> Manado
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KONTROL CROP & ZOOM (Hanya Editor, hilang otomatis saat ekspor) -->
+                        <div id="photoEditorControls" data-editor-only="true"
+                             class="mt-4 bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-lg space-y-3">
+                            <!-- Kontrol Posisi Crop -->
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crop-simple text-gold-500"></i> Posisi:
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="cropTopBtn" onclick="setPhotoCrop('top')"
+                                            class="crop-btn active px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">
+                                        Atas
+                                    </button>
+                                    <button type="button" id="cropCenterBtn" onclick="setPhotoCrop('center')"
+                                            class="crop-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">
+                                        Tengah
+                                    </button>
+                                    <button type="button" id="cropBottomBtn" onclick="setPhotoCrop('bottom')"
+                                            class="crop-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">
+                                        Bawah
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Kontrol Zoom 100% - 130% -->
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-magnifying-glass-plus text-crimson-500"></i> Zoom:
+                                </span>
+                                <input id="photoZoomSlider" type="range" min="100" max="130" value="100" step="1"
+                                       oninput="setPhotoZoom(this.value)"
+                                       class="w-full accent-crimson-600 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                                <span id="photoZoomValue" class="text-xs font-bold text-gold-600 dark:text-gold-400 w-10 text-right">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT ME SECTION (INTERAKTIF 3 TAB) -->
+    <section id="about-me" class="py-20 sm:py-24 bg-white dark:bg-obsidian-900/60 border-y border-slate-200/80 dark:border-slate-800/80 scroll-mt-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10 reveal">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-crimson-600/10 text-crimson-600 dark:text-crimson-400 font-bold text-xs uppercase tracking-wider mb-3 border border-crimson-600/20">
+                    <i class="fa-solid fa-id-card"></i> Profil Pribadi
+                </span>
+                <h2 class="font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight mb-3">
+                    About Me
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg">
+                    Kenali lebih dekat latar belakang, etos kerja, serta data diri lengkap saya melalui pilihan tab di bawah ini.
+                </p>
+            </div>
+
+            <!-- Pilihan Tab About Me -->
+            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-10 reveal" role="tablist" aria-label="Pilihan About Me">
+                <button type="button" id="tab-tentang" onclick="switchAboutTab('tentang')"
+                        class="about-tab-btn px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2 bg-slate-100 dark:bg-obsidian-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-crimson-500 cursor-pointer">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>Tentang Saya</span>
+                </button>
+                <button type="button" id="tab-datadiri" onclick="switchAboutTab('datadiri')"
+                        class="about-tab-btn px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2 bg-slate-100 dark:bg-obsidian-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-crimson-500 cursor-pointer">
+                    <i class="fa-solid fa-address-card"></i>
+                    <span>Data Diri</span>
+                </button>
+                <button type="button" id="tab-semua" onclick="switchAboutTab('semua')"
+                        class="about-tab-btn active px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2 bg-slate-100 dark:bg-obsidian-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-crimson-500 cursor-pointer">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Semua Info</span>
+                </button>
+            </div>
+
+            <!-- Konten About Me -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Panel 1: Tentang Saya -->
+                <div id="panel-tentang" class="lg:col-span-7 bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-7 sm:p-9 border border-slate-200/90 dark:border-slate-800 shadow-sm transition-all reveal">
+                    <div class="flex items-center gap-3.5 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-crimson-600/15 text-crimson-600 dark:text-crimson-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-quote-left"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-xl text-slate-900 dark:text-white">Tentang Saya</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ringkasan Profil & Etos Kerja</p>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-700 dark:text-slate-200 text-base sm:text-lg leading-relaxed mb-8 bg-white dark:bg-obsidian-950/70 p-5 sm:p-6 rounded-2xl border-l-4 border-crimson-600 shadow-sm">
+                        "Mahasiswa aktif Universitas Sam Ratulangi dengan pengalaman kerja di bidang produksi (pengemasan) dan pelayanan pelanggan (restoran cepat saji). Terbiasa bekerja dengan target waktu, menjaga standar kualitas dan kebersihan, serta mengoperasikan sistem kasir (POS). Cepat belajar, disiplin, dan siap bekerja dalam sistem shift maupun part-time."
+                    </p>
+
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+                        Sorotan Etos Kerja
+                    </h4>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-crimson-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-crimson-600 text-white flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-stopwatch"></i>
+                                </span>
+                                <h5 class="font-bold text-sm text-slate-900 dark:text-white">Target Waktu</h5>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Terbiasa bekerja cepat, sigap, dan tetap akurat meski berada di bawah tekanan jam sibuk.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-gold-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500 text-obsidian-950 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </span>
+                                <h5 class="font-bold text-sm text-slate-900 dark:text-white">Kualitas & Higienitas</h5>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Konsisten mematuhi SOP, memeriksa kelayakan produk, serta menjaga kebersihan area kerja.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-crimson-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-obsidian-800 dark:bg-slate-700 text-gold-400 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-cash-register"></i>
+                                </span>
+                                <h5 class="font-bold text-sm text-slate-900 dark:text-white">Operasional POS</h5>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Mampu mengoperasikan software & mesin kasir Point of Sale secara tepat dan rapi.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-gold-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-clock"></i>
+                                </span>
+                                <h5 class="font-bold text-sm text-slate-900 dark:text-white">Siap Shift & Part-Time</h5>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Fleksibel bekerja dalam sistem shift maupun part-time dengan komitmen disiplin tinggi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Data Diri -->
+                <div id="panel-datadiri" class="lg:col-span-5 bg-obsidian-900 dark:bg-obsidian-950 text-white rounded-3xl p-7 sm:p-9 border border-slate-800 shadow-xl transition-all reveal">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-xl">Data Diri</h3>
+                                <p class="text-xs text-slate-400">Biodata Terstruktur</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-slate-800 text-xs font-semibold text-gold-400 border border-slate-700">
+                            CV Resmi
+                        </span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-cake-candles"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Tempat / Tanggal Lahir</span>
+                                <span class="font-bold text-sm sm:text-base text-white">Manado, 18 Agustus 2005</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60">
+                                <span class="text-xs text-slate-400 block mb-1"><i class="fa-solid fa-mars text-gold-400 mr-1.5"></i>Jenis Kelamin</span>
+                                <span class="font-bold text-sm text-white">Laki-Laki</span>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60">
+                                <span class="text-xs text-slate-400 block mb-1"><i class="fa-solid fa-heart text-crimson-400 mr-1.5"></i>Status</span>
+                                <span class="font-bold text-sm text-white">Belum menikah</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-crimson-600/20 text-crimson-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-flag"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Kewarganegaraan</span>
+                                <span class="font-bold text-sm sm:text-base text-white">Indonesia</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Domisili</span>
+                                <span class="font-bold text-sm sm:text-base text-white">Wanea Lingkungan IV, Manado</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-crimson-600/20 text-crimson-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Pendidikan Saat Ini</span>
+                                <span class="font-bold text-sm sm:text-base text-white">Universitas Sam Ratulangi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PENGALAMAN KERJA SECTION -->
+    <section id="pengalaman" class="py-20 sm:py-24 bg-slate-50 dark:bg-obsidian-950 scroll-mt-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 font-bold text-xs uppercase tracking-wider mb-3 border border-gold-500/25">
+                    <i class="fa-solid fa-briefcase"></i> Rekam Jejak Kerja
+                </span>
+                <h2 class="font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight mb-3">
+                    Pengalaman Kerja
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg">
+                    Pengalaman langsung di bidang pelayanan pelanggan restoran cepat saji dan operasional produksi pengemasan.
+                </p>
+            </div>
+
+            <!-- Timeline -->
+            <div class="relative space-y-8 before:content-[''] before:absolute before:left-5 sm:before:left-8 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-crimson-600 before:via-gold-500 before:to-slate-300 dark:before:to-slate-700">
+
+                <!-- KFC -->
+                <div class="relative pl-14 sm:pl-20 reveal">
+                    <div class="absolute left-1.5 sm:left-4 top-6 w-8 h-8 rounded-full bg-crimson-600 text-white flex items-center justify-center shadow-lg shadow-crimson-600/30 ring-4 ring-slate-50 dark:ring-obsidian-950">
+                        <i class="fa-solid fa-utensils text-xs"></i>
+                    </div>
+
+                    <div class="bg-white dark:bg-obsidian-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 hover:border-crimson-500/50 shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-crimson-600 dark:text-crimson-400 block mb-1">
+                                    Restoran Cepat Saji & Customer Service
+                                </span>
+                                <h3 class="font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">
+                                    Staf Dining — PT Fast Food Indonesia Tbk (KFC)
+                                </h3>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-3 py-1 rounded-xl bg-crimson-600/10 text-crimson-600 dark:text-crimson-400 font-bold text-xs border border-crimson-600/20">Kasir (POS)</span>
+                                <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Multi-Posisi</span>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-3.5 text-slate-700 dark:text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-crimson-600/15 text-crimson-600 dark:text-crimson-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Menyiapkan dan mengemas pesanan <strong>dine-in</strong> dan <strong>take-away</strong> sesuai standar perusahaan.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-crimson-600/15 text-crimson-600 dark:text-crimson-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Menjaga kebersihan area dining dan area kerja sesuai standar higienitas.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-crimson-600/15 text-crimson-600 dark:text-crimson-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Dipercaya merangkap beberapa posisi (<strong>kasir, packer, kitchen, backup</strong>) sehingga mampu bekerja fleksibel sesuai kebutuhan operasional.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- PT Bintang Semesta (Aquwar) -->
+                <div class="relative pl-14 sm:pl-20 reveal">
+                    <div class="absolute left-1.5 sm:left-4 top-6 w-8 h-8 rounded-full bg-gold-500 text-obsidian-950 flex items-center justify-center shadow-lg shadow-gold-500/30 ring-4 ring-slate-50 dark:ring-obsidian-950">
+                        <i class="fa-solid fa-boxes-packing text-xs"></i>
+                    </div>
+
+                    <div class="bg-white dark:bg-obsidian-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 hover:border-gold-500/50 shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400 block mb-1">
+                                    Produksi & Quality Control
+                                </span>
+                                <h3 class="font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">
+                                    Staf Produksi / Pengemasan — PT Bintang Semesta (Aquwar)
+                                </h3>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-3 py-1 rounded-xl bg-gold-500/15 text-gold-600 dark:text-gold-400 font-bold text-xs border border-gold-500/25">Quality Check</span>
+                                <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Packaging</span>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-3.5 text-slate-700 dark:text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Mengemas produk sesuai prosedur dan standar kualitas perusahaan.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Memeriksa kualitas produk sebelum dikemas dan memastikan produk layak kirim.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Melakukan pengecekan serta menjaga kebersihan dan kerapian area kerja.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PENDIDIKAN & KEMAMPUAN -->
+    <section class="py-20 sm:py-24 bg-white dark:bg-obsidian-900/60 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+
+            <!-- PENDIDIKAN -->
+            <div id="pendidikan" class="scroll-mt-24">
+                <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider mb-3 border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-graduation-cap text-crimson-600 dark:text-crimson-400"></i> Akademik
+                    </span>
+                    <h2 class="font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight mb-3">
+                        Pendidikan
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg">
+                        Latar belakang pendidikan vokasi Teknik Komputer dan studi sarjana Manajemen Bisnis.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <!-- Unsrat -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-7 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-crimson-500/50 hover:shadow-lg transition-all reveal">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-crimson-600 text-white flex items-center justify-center text-xl shadow-md shadow-crimson-600/25">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full bg-crimson-600/10 text-crimson-600 dark:text-crimson-400 font-bold text-xs border border-crimson-600/20">
+                                2025 – Sekarang
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-xl text-slate-900 dark:text-white mb-1.5">
+                            Universitas Sam Ratulangi, Manado
+                        </h3>
+                        <p class="font-bold text-crimson-600 dark:text-crimson-400 text-sm sm:text-base mb-2">
+                            Program Studi Manajemen
+                        </p>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                            Fakultas Ekonomi dan Bisnis — Mahasiswa aktif yang mendalami manajemen operasional, pelayanan, dan organisasi bisnis.
+                        </p>
+                    </div>
+
+                    <!-- SMK -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-7 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-gold-500/50 hover:shadow-lg transition-all reveal">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-obsidian-950 dark:bg-slate-800 text-gold-400 flex items-center justify-center text-xl shadow-md">
+                                <i class="fa-solid fa-laptop-code"></i>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full bg-gold-500/15 text-gold-600 dark:text-gold-400 font-bold text-xs border border-gold-500/25">
+                                2021 – 2023
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-xl text-slate-900 dark:text-white mb-1.5">
+                            SMK Kristen Getsemani, Manado
+                        </h3>
+                        <p class="font-bold text-gold-600 dark:text-gold-400 text-sm sm:text-base mb-2">
+                            Jurusan Teknik Komputer
+                        </p>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                            Membangun fondasi teknis komputer, perangkat lunak, serta ketangkasan dalam mengoperasikan sistem kasir digital (POS).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEMAMPUAN -->
+            <div id="kemampuan" class="scroll-mt-24">
+                <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-crimson-600/10 text-crimson-600 dark:text-crimson-400 font-bold text-xs uppercase tracking-wider mb-3 border border-crimson-600/20">
+                        <i class="fa-solid fa-bolt"></i> Kompetensi
+                    </span>
+                    <h2 class="font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight mb-3">
+                        Kemampuan & Bahasa
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg">
+                        Keterampilan operasional, komunikasi pelanggan, dan bahasa yang siap diterapkan di dunia kerja.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                    <!-- Pelayanan Pelanggan -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 hover:border-crimson-500/50 hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-crimson-600/15 text-crimson-600 dark:text-crimson-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Pelayanan Pelanggan</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                            Komunikatif, ramah, dan sigap menangani pelanggan dengan sikap profesional.
+                        </p>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-crimson-600 to-gold-500 h-full rounded-full w-[95%]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Operasional Kasir -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 hover:border-gold-500/50 hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-gold-500/15 text-gold-600 dark:text-gold-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-cash-register"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Operasional Kasir (POS)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                            Mampu mengoperasikan software/mesin POS secara cepat, rapi, dan teliti.
+                        </p>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-gold-500 to-crimson-500 h-full rounded-full w-[90%]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Kerja Tim -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/50 hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Kerja Tim & Fleksibilitas</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                            Terbiasa berpindah posisi dan bekerja dalam sistem shift sesuai kebutuhan tim.
+                        </p>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full rounded-full w-[95%]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Disiplin & Ketelitian -->
+                    <div class="bg-slate-50 dark:bg-obsidian-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 hover:border-sky-500/50 hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Disiplin & Ketelitian</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                            Menjaga kualitas produk dan kebersihan area kerja secara konsisten.
+                        </p>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-sky-500 h-full rounded-full w-[92%]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bahasa -->
+                    <div class="md:col-span-2 bg-obsidian-900 dark:bg-obsidian-950 text-white rounded-3xl p-6 sm:p-7 border border-slate-800 shadow-lg flex flex-col justify-between">
+                        <div class="flex items-center gap-3.5 mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-crimson-600/20 text-crimson-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg">Bahasa</h3>
+                                <p class="text-xs text-slate-400">Kemampuan komunikasi lisan & pemahaman teks</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/70">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-bold text-base">Bahasa Indonesia</span>
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold">Aktif</span>
+                                </div>
+                                <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-400 h-full rounded-full w-full"></div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-2">Komunikasi aktif untuk pelayanan & kerja tim.</p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/70">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-bold text-base">Bahasa Inggris</span>
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 text-gold-400 text-xs font-bold">Pasif</span>
+                                </div>
+                                <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gold-400 h-full rounded-full w-3/5"></div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-2">Memahami teks dan percakapan dasar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KONTAK & FOOTER -->
+    <footer id="kontak" class="bg-obsidian-950 text-white pt-20 pb-12 border-t border-slate-800/90 relative overflow-hidden">
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-crimson-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800 text-gold-400 font-bold text-xs uppercase tracking-wider mb-3 border border-slate-700">
+                    <i class="fa-solid fa-paper-plane"></i> Mari Terhubung
+                </span>
+                <h2 class="font-extrabold text-3xl sm:text-4xl tracking-tight mb-3">
+                    Kontak & Sosial Media
+                </h2>
+                <p class="text-slate-400 text-base">
+                    Siap berdiskusi untuk peluang kerja shift, part-time, customer service, kasir, maupun produksi.
+                </p>
+            </div>
+
+            <!-- Kartu Kontak -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16 reveal">
+                <!-- WA -->
+                <div class="bg-obsidian-900 rounded-3xl p-6 border border-slate-800 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Telepon / WhatsApp</span>
+                        <p class="font-bold text-lg text-white mt-1 select-all">089517495408</p>
+                    </div>
+                    <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-800">
+                        <a href="https://wa.me/6289517495408" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 text-center bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-colors">
+                            Chat WA
+                        </a>
+                        <button type="button" onclick="copyToClipboard('089517495408', 'Nomor WhatsApp')"
+                                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer" title="Salin Nomor">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="bg-obsidian-900 rounded-3xl p-6 border border-slate-800 hover:border-crimson-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-crimson-600/20 text-crimson-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Email</span>
+                        <p class="font-bold text-sm sm:text-base text-white mt-1 break-all select-all">aldyraturandang0@gmail.com</p>
+                    </div>
+                    <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-800">
+                        <a href="mailto:aldyraturandang0@gmail.com"
+                           class="flex-1 text-center bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-colors">
+                            Kirim Email
+                        </a>
+                        <button type="button" onclick="copyToClipboard('aldyraturandang0@gmail.com', 'Email')"
+                                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer" title="Salin Email">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alamat -->
+                <div class="bg-obsidian-900 rounded-3xl p-6 border border-slate-800 hover:border-gold-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Alamat</span>
+                        <p class="font-bold text-lg text-white mt-1">Wanea Lingkungan IV</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Manado, Sulawesi Utara</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-800">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400">
+                            <i class="fa-solid fa-circle-dot text-[10px]"></i> Domisili Manado
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Instagram -->
+                <div class="bg-obsidian-900 rounded-3xl p-6 border border-slate-800 hover:border-pink-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-pink-500/15 text-pink-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-brands fa-instagram"></i>
+                        </div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Instagram</span>
+                        <p class="font-bold text-lg text-white mt-1">@aldyjrmya</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Sosial Media</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-800">
+                        <a href="https://instagram.com/aldyjrmya" target="_blank" rel="noopener noreferrer"
+                           class="block w-full text-center bg-slate-800 hover:bg-gradient-to-r hover:from-pink-600 hover:to-gold-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-all">
+                            Kunjungi Instagram
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="pt-8 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+                <p>© <span id="currentYear"></span> <strong class="text-white">Aldy Raturandang</strong>. Personal Profile & Portfolio.</p>
+                <a href="#beranda" class="inline-flex items-center gap-2 text-slate-300 hover:text-white transition-colors">
+                    <span>Kembali ke Atas</span>
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-up text-xs"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT INTERAKTIF & EKSPOR WEB FINAL -->
+    <script>
+        // =========================================================
+        // 1. MANAJEMEN FOTO PROFIL, CROP, ZOOM & LOCALSTORAGE
+        // =========================================================
+        const PHOTO_KEY = 'aldy_final_profile_photo_v1';
+        const CROP_KEY = 'aldy_final_profile_crop_v1';
+        const ZOOM_KEY = 'aldy_final_profile_zoom_v1';
+        const LOCAL_PHOTOS = ['1000448778.jpg', '1000448778_2.jpg'];
+
+        const profilePhoto = document.getElementById('profilePhoto');
+        const profilePhotoPlaceholder = document.getElementById('profilePhotoPlaceholder');
+        const profilePhotoInput = document.getElementById('profilePhotoInput');
+        const photoDropZone = document.getElementById('photoDropZone');
+        const photoZoomSlider = document.getElementById('photoZoomSlider');
+        const photoZoomValue = document.getElementById('photoZoomValue');
+
+        let currentPhotoDataUrl = null;
+        let localAttemptIndex = 0;
+
+        function showPhoto() {
+            if (profilePhoto) profilePhoto.classList.remove('hidden');
+            if (profilePhotoPlaceholder) profilePhotoPlaceholder.classList.add('hidden');
+        }
+
+        function showPlaceholder() {
+            if (profilePhoto) profilePhoto.classList.add('hidden');
+            if (profilePhotoPlaceholder) profilePhotoPlaceholder.classList.remove('hidden');
+        }
+
+        function initPhoto() {
+            if (!profilePhoto) return;
+
+            // Jika foto sudah tertanam Base64 (misalnya hasil file ekspor final), langsung tampilkan
+            if (profilePhoto.getAttribute('src') && profilePhoto.getAttribute('src').startsWith('data:image/')) {
+                currentPhotoDataUrl = profilePhoto.getAttribute('src');
+                showPhoto();
+                return;
+            }
+
+            // Pulihkan crop & zoom tersimpan
+            try {
+                const savedCrop = localStorage.getItem(CROP_KEY) || 'top';
+                const savedZoom = localStorage.getItem(ZOOM_KEY) || '100';
+                setPhotoCrop(savedCrop, false);
+                setPhotoZoom(savedZoom, false);
+
+                const savedPhoto = localStorage.getItem(PHOTO_KEY);
+                if (savedPhoto && savedPhoto.startsWith('data:image/')) {
+                    currentPhotoDataUrl = savedPhoto;
+                    profilePhoto.src = savedPhoto;
+                    showPhoto();
+                    return;
+                }
+            } catch (e) {}
+
+            // Coba muat file lokal otomatis
+            localAttemptIndex = 0;
+            profilePhoto.src = LOCAL_PHOTOS[localAttemptIndex];
+        }
+
+        if (profilePhoto) {
+            profilePhoto.addEventListener('error', () => {
+                if (localAttemptIndex < LOCAL_PHOTOS.length - 1) {
+                    localAttemptIndex++;
+                    profilePhoto.src = LOCAL_PHOTOS[localAttemptIndex];
+                } else {
+                    showPlaceholder();
+                }
+            });
+
+            profilePhoto.addEventListener('load', () => {
+                if (profilePhoto.naturalWidth > 0) {
+                    showPhoto();
+                    // Jika berhasil memuat dari file lokal, coba konversi ke Base64 agar siap diekspor
+                    if (!currentPhotoDataUrl && !profilePhoto.src.startsWith('data:image/')) {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = profilePhoto.naturalWidth;
+                            canvas.height = profilePhoto.naturalHeight;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(profilePhoto, 0, 0);
+                            currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                        } catch (err) {
+                            // Abaikan jika browser membatasi canvas tainting
+                        }
+                    }
+                }
+            });
+        }
+
+        function triggerPhotoUpload() {
+            if (profilePhotoInput) profilePhotoInput.click();
+        }
+
+        function handleFileUpload(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Format Tidak Valid', 'Silakan pilih file gambar (JPG, PNG, atau WebP).', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const dataUrl = ev.target.result;
+                currentPhotoDataUrl = dataUrl;
+                profilePhoto.src = dataUrl;
+                showPhoto();
+
+                try {
+                    localStorage.setItem(PHOTO_KEY, dataUrl);
+                    showToast('Foto Profil Dimuat!', 'Foto tersimpan otomatis & siap diekspor ke Web Final.', 'success');
+                } catch (err) {
+                    showToast('Foto Profil Dimuat!', 'Foto siap diekspor ke file Web Final (.html).', 'success');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        if (profilePhotoInput) {
+            profilePhotoInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleFileUpload(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+        }
+
+        // Drag & Drop pada bingkai foto
+        if (photoDropZone) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                photoDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    photoDropZone.classList.add('drop-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                photoDropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    photoDropZone.classList.remove('drop-zone-active');
+                });
+            });
+
+            photoDropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFileUpload(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        // Kontrol Posisi Crop (Atas / Tengah / Bawah)
+        function setPhotoCrop(position, save = true) {
+            if (!profilePhoto) return;
+            profilePhoto.style.objectPosition = position;
+
+            ['top', 'center', 'bottom'].forEach(pos => {
+                const btn = document.getElementById('crop' + pos.charAt(0).toUpperCase() + pos.slice(1) + 'Btn');
+                if (btn) btn.classList.toggle('active', pos === position);
+            });
+
+            if (save) {
+                try { localStorage.setItem(CROP_KEY, position); } catch (e) {}
+            }
+        }
+
+        // Kontrol Zoom (100% - 130%)
+        function setPhotoZoom(val, save = true) {
+            if (!profilePhoto) return;
+            const scale = Number(val) / 100;
+            profilePhoto.style.transform = `scale(${scale})`;
+            if (photoZoomSlider) photoZoomSlider.value = val;
+            if (photoZoomValue) photoZoomValue.textContent = `${val}%`;
+
+            if (save) {
+                try { localStorage.setItem(ZOOM_KEY, val); } catch (e) {}
+            }
+        }
+
+        // =========================================================
+        // 2. MODE PRATINJAU BERSIH & EKSPOR WEB FINAL (.HTML)
+        // =========================================================
+        function toggleCleanPreview(enable) {
+            const editorEls = document.querySelectorAll('[data-editor-only="true"]');
+            const exitBtn = document.getElementById('exitPreviewBtn');
+
+            editorEls.forEach(el => {
+                if (el.id === 'exitPreviewBtn') return;
+                if (enable) {
+                    el.dataset.prevDisplay = el.style.display || '';
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = el.dataset.prevDisplay || '';
+                }
+            });
+
+            if (exitBtn) {
+                exitBtn.classList.toggle('hidden', !enable);
+            }
+
+            if (enable) {
+                showToast('Mode Pratinjau Bersih', 'Ini adalah tampilan website final Anda tanpa tombol editor.', 'success');
+            }
+        }
+
+        function exportFinalHtml() {
+            if (!currentPhotoDataUrl) {
+                showToast('Pilih Foto Terlebih Dahulu', 'Silakan pilih foto profil (1000448778.jpg) sebelum mengunduh web final.', 'error');
+                const selectBtn = document.getElementById('selectPhotoPlaceholderBtn') || document.getElementById('changePhotoTopBtn');
+                if (selectBtn) {
+                    selectBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    selectBtn.classList.add('highlight-pulse');
+                    setTimeout(() => selectBtn.classList.remove('highlight-pulse'), 2500);
+                }
+                return;
+            }
+
+            try {
+                // Kloning seluruh dokumen HTML
+                const docClone = document.documentElement.cloneNode(true);
+
+                // Pastikan foto tertanam permanen sebagai Base64 beserta style crop & zoom
+                const clonedImg = docClone.querySelector('#profilePhoto');
+                if (clonedImg) {
+                    clonedImg.setAttribute('src', currentPhotoDataUrl);
+                    clonedImg.style.objectFit = 'cover';
+                    clonedImg.style.objectPosition = profilePhoto.style.objectPosition || 'top';
+                    clonedImg.style.transform = profilePhoto.style.transform || 'scale(1)';
+                    clonedImg.classList.remove('hidden');
+                }
+
+                // Sembunyikan placeholder secara permanen
+                const clonedPlaceholder = docClone.querySelector('#profilePhotoPlaceholder');
+                if (clonedPlaceholder) {
+                    clonedPlaceholder.classList.add('hidden');
+                }
+
+                // Hapus SEMUA elemen editor agar hasil 100% bersih
+                const editorElements = docClone.querySelectorAll('[data-editor-only="true"]');
+                editorElements.forEach(el => el.remove());
+
+                // Reset toast agar tersembunyi saat file final dibuka
+                const clonedToast = docClone.querySelector('#toastNotification');
+                if (clonedToast) {
+                    clonedToast.classList.add('translate-y-24', 'opacity-0');
+                    clonedToast.classList.remove('translate-y-0', 'opacity-100');
+                }
+
+                const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+                const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const downloadLink = document.createElement('a');
+                downloadLink.href = url;
+                downloadLink.download = 'profil-aldy-raturandang-final.html';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(url);
+
+                showToast('Web Final Berhasil Diunduh!', 'File profil-aldy-raturandang-final.html siap dibuka & dipublikasikan.', 'success');
+            } catch (err) {
+                showToast('Gagal Mengekspor', 'Terjadi kendala saat membuat file HTML final.', 'error');
+            }
+        }
+
+        // =========================================================
+        // 3. TOGGLE DARK / LIGHT MODE
+        // =========================================================
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlEl = document.documentElement;
+
+        function updateThemeIcon() {
+            if (!themeIcon) return;
+            themeIcon.className = htmlEl.classList.contains('dark')
+                ? 'fa-solid fa-sun text-base'
+                : 'fa-solid fa-moon text-base';
+        }
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                updateThemeIcon();
+                try {
+                    localStorage.setItem('aldy_theme_pref', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+                } catch (e) {}
+            });
+        }
+
+        try {
+            if (localStorage.getItem('aldy_theme_pref') === 'light') {
+                htmlEl.classList.remove('dark');
+            }
+        } catch (e) {}
+        updateThemeIcon();
+
+        // =========================================================
+        // 4. TAB INTERAKTIF "ABOUT ME"
+        // =========================================================
+        function switchAboutTab(mode) {
+            const buttons = document.querySelectorAll('.about-tab-btn');
+            const panelTentang = document.getElementById('panel-tentang');
+            const panelDataDiri = document.getElementById('panel-datadiri');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('tab-' + mode);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (mode === 'tentang') {
+                panelTentang.classList.remove('hidden', 'lg:col-span-7');
+                panelTentang.classList.add('lg:col-span-12');
+                panelDataDiri.classList.add('hidden');
+            } else if (mode === 'datadiri') {
+                panelDataDiri.classList.remove('hidden', 'lg:col-span-5');
+                panelDataDiri.classList.add('lg:col-span-12');
+                panelTentang.classList.add('hidden');
+            } else {
+                panelTentang.classList.remove('hidden', 'lg:col-span-12');
+                panelTentang.classList.add('lg:col-span-7');
+                panelDataDiri.classList.remove('hidden', 'lg:col-span-12');
+                panelDataDiri.classList.add('lg:col-span-5');
+            }
+        }
+
+        // =========================================================
+        // 5. NAVIGASI MOBILE, SALIN CLIPBOARD, TOAST & SCROLL REVEAL
+        // =========================================================
+        const yearEl = document.getElementById('currentYear');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        }
+
+        function copyToClipboard(text, label) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(`${label} Disalin!`, `${text} berhasil disalin ke clipboard.`, 'success');
+            } catch (err) {
+                showToast('Gagal Menyalin', 'Silakan salin teks secara manual.', 'error');
+            }
+        }
+
+        let toastTimer;
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const iconWrap = document.getElementById('toastIconWrap');
+            const icon = document.getElementById('toastIcon');
+            if (!toast) return;
+
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            if (type === 'error') {
+                iconWrap.className = 'w-9 h-9 rounded-xl bg-crimson-600/20 text-crimson-400 flex items-center justify-center shrink-0';
+                icon.className = 'fa-solid fa-circle-exclamation text-sm';
+            } else {
+                iconWrap.className = 'w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+                icon.className = 'fa-solid fa-check text-sm';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3400);
+        }
+
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            const windowHeight = window.innerHeight;
+            reveals.forEach(el => {
+                if (el.getBoundingClientRect().top < windowHeight - 60) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', () => {
+            initPhoto();
+            revealOnScroll();
+        });
+    </script>
+</body>
+</html>
+```
